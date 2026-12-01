@@ -44,6 +44,7 @@ jobs:
           cp README.md LICENSE dist/${{ matrix.artifact }}/
           if [ "$RUNNER_OS" = "Linux" ]; then
             cp -r udev packaging dist/${{ matrix.artifact }}/
+            cp packaging/install.sh dist/${{ matrix.artifact }}/
           fi
           cd dist && 7z a ../${{ matrix.artifact }}.zip ${{ matrix.artifact }} > /dev/null
       - uses: actions/upload-artifact@v4
@@ -55,3 +56,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ matrix.artifact }}.zip
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          body_path: docs/RELEASE_NOTES.md

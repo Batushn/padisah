@@ -96,7 +96,7 @@ The app only talks to the `Controller` trait, so a new device works in every mod
 ## Install
 
 ### Download
-There are no tagged releases yet. Every push builds Linux, Windows and macOS binaries in [GitHub Actions](https://github.com/Batushn/padisah/actions): open the latest run and download `padisah-<os>`.
+Download the zip for your system from the **[latest release](https://github.com/Batushn/padisah/releases)** (beta). On Linux, unzip it and run `./install.sh`; it installs Padisah, an app menu entry and the udev rules. On macOS the build is unsigned: right-click → *Open* the first time.
 
 ### Build from source
 ```bash
