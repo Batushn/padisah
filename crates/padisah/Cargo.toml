@@ -1,0 +1,40 @@
+[package]
+name = "padisah"
+description = "Open-source sampler, MIDI controller and macro pad software for Maschine controllers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+padisah-hw = { path = "../padisah-hw" }
+# Padisah FX plugins, DSP only (no plugin host or GUI)
+padisah-saturator = { git = "https://github.com/Batushn/padisah-fx", branch = "main", default-features = false }
+padisah-reverb = { git = "https://github.com/Batushn/padisah-fx", branch = "main", default-features = false }
+padisah-fx-dsp = { git = "https://github.com/Batushn/padisah-fx", branch = "main" }
+padisah-fx-art = { git = "https://github.com/Batushn/padisah-fx", branch = "main" }
+anyhow = "1"
+log = "0.4"
+env_logger = "0.11"
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+dirs = "7"
+crossbeam-channel = "0.5"
+parking_lot = "0.13"
+cpal = "0.18"
+midir = "0.11"
+symphonia = { version = "0.6", features = ["all"] }
+hound = "3.5"
+eframe = "0.37"
+rfd = "0.18"
+ureq = "3"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+serde_json = "1"
+include_dir = "0.7"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+evdev = "0.13"
+cpal = { version = "0.18", features = ["pipewire"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+enigo = "0.6"

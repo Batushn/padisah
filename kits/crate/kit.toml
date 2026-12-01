@@ -1,0 +1,103 @@
+name = "Crate"
+author = "Padisah"
+license = "CC0-1.0"
+description = "Chop kit: a dusty soul record (piano, sax, vibes, bass) cut into eight slices, plus six drums."
+tags = ["chops", "soul", "boom bap", "sample"]
+color = "#ffd60a"
+banner = "banner.png"
+
+[[pads]]
+pad = 1
+sample = "samples/01 Kick.flac"
+choke = 0
+color = "#ff2d55"
+
+[[pads]]
+pad = 2
+sample = "samples/02 Snare.flac"
+choke = 0
+color = "#ffffff"
+
+[[pads]]
+pad = 3
+sample = "samples/03 Closed Hat.flac"
+choke = 1
+color = "#8e8e93"
+
+[[pads]]
+pad = 4
+sample = "samples/04 Open Hat.flac"
+choke = 1
+color = "#8e8e93"
+
+[[pads]]
+pad = 5
+sample = "samples/05 Side Stick.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 6
+sample = "samples/06 Shaker.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 7
+sample = "samples/07 Sax Stab.flac"
+choke = 0
+color = "#00e5ff"
+
+[[pads]]
+pad = 8
+sample = "samples/08 Piano Stab.flac"
+choke = 0
+color = "#00e5ff"
+
+[[pads]]
+pad = 9
+sample = "samples/09 Chop 1.flac"
+choke = 3
+color = "#ffd60a"
+
+[[pads]]
+pad = 10
+sample = "samples/10 Chop 2.flac"
+choke = 3
+color = "#ffd60a"
+
+[[pads]]
+pad = 11
+sample = "samples/11 Chop 3.flac"
+choke = 3
+color = "#ffd60a"
+
+[[pads]]
+pad = 12
+sample = "samples/12 Chop 4.flac"
+choke = 3
+color = "#ffd60a"
+
+[[pads]]
+pad = 13
+sample = "samples/13 Chop 5.flac"
+choke = 3
+color = "#ffd60a"
+
+[[pads]]
+pad = 14
+sample = "samples/14 Chop 6.flac"
+choke = 3
+color = "#ffd60a"
+
+[[pads]]
+pad = 15
+sample = "samples/15 Chop 7.flac"
+choke = 3
+color = "#ffd60a"
+
+[[pads]]
+pad = 16
+sample = "samples/16 Chop 8.flac"
+choke = 3
+color = "#ffd60a"

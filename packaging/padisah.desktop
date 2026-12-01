@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Padisah
+GenericName=Sampler & Controller
+Comment=Open-source sampler, MIDI controller and macro pad for Maschine controllers
+Exec=padisah
+Icon=padisah
+Terminal=false
+Categories=AudioVideo;Audio;Music;Midi;
+Keywords=maschine;sampler;midi;pads;drum;
+StartupWMClass=padisah

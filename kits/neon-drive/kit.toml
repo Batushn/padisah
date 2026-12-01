@@ -1,0 +1,103 @@
+name = "Neon Drive"
+author = "Padisah"
+license = "CC0-1.0"
+description = "1980s drum machine in E minor: gated snare and toms, cowbell, brass and bass."
+tags = ["synthwave", "80s", "retro"]
+color = "#ff2bd6"
+banner = "banner.png"
+
+[[pads]]
+pad = 1
+sample = "samples/01 Kick.flac"
+choke = 0
+color = "#2f6bff"
+
+[[pads]]
+pad = 2
+sample = "samples/02 Gated Snare.flac"
+choke = 0
+color = "#ff2bd6"
+
+[[pads]]
+pad = 3
+sample = "samples/03 Gated Clap.flac"
+choke = 0
+color = "#ff2bd6"
+
+[[pads]]
+pad = 4
+sample = "samples/04 Rim.flac"
+choke = 0
+color = "#b026ff"
+
+[[pads]]
+pad = 5
+sample = "samples/05 Closed Hat.flac"
+choke = 1
+color = "#00e5ff"
+
+[[pads]]
+pad = 6
+sample = "samples/06 Open Hat.flac"
+choke = 1
+color = "#00e5ff"
+
+[[pads]]
+pad = 7
+sample = "samples/07 Cowbell.flac"
+choke = 0
+color = "#b026ff"
+
+[[pads]]
+pad = 8
+sample = "samples/08 Crash.flac"
+choke = 0
+color = "#00e5ff"
+
+[[pads]]
+pad = 9
+sample = "samples/09 Low Tom.flac"
+choke = 0
+color = "#b026ff"
+
+[[pads]]
+pad = 10
+sample = "samples/10 Mid Tom.flac"
+choke = 0
+color = "#b026ff"
+
+[[pads]]
+pad = 11
+sample = "samples/11 High Tom.flac"
+choke = 0
+color = "#b026ff"
+
+[[pads]]
+pad = 12
+sample = "samples/12 Tambourine.flac"
+choke = 0
+color = "#b026ff"
+
+[[pads]]
+pad = 13
+sample = "samples/13 Bass E.flac"
+choke = 0
+color = "#2f6bff"
+
+[[pads]]
+pad = 14
+sample = "samples/14 Brass Em.flac"
+choke = 0
+color = "#00e5ff"
+
+[[pads]]
+pad = 15
+sample = "samples/15 Arp Em.flac"
+choke = 0
+color = "#00e5ff"
+
+[[pads]]
+pad = 16
+sample = "samples/16 Sweep.flac"
+choke = 0
+color = "#ffffff"

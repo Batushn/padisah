@@ -1,0 +1,103 @@
+name = "Pixel"
+author = "Padisah"
+license = "CC0-1.0"
+description = "Bright, crushed and fast: clipped kick, metallic snare, zaps, chiptune coin, supersaw chord, glitches."
+tags = ["hyperpop", "glitch", "chiptune"]
+color = "#ff2bd6"
+banner = "banner.png"
+
+[[pads]]
+pad = 1
+sample = "samples/01 Kick.flac"
+choke = 0
+color = "#ff2bd6"
+
+[[pads]]
+pad = 2
+sample = "samples/02 Snare.flac"
+choke = 0
+color = "#00e5ff"
+
+[[pads]]
+pad = 3
+sample = "samples/03 Clap.flac"
+choke = 0
+color = "#00e5ff"
+
+[[pads]]
+pad = 4
+sample = "samples/04 Glitch.flac"
+choke = 0
+color = "#b026ff"
+
+[[pads]]
+pad = 5
+sample = "samples/05 Closed Hat.flac"
+choke = 1
+color = "#ffffff"
+
+[[pads]]
+pad = 6
+sample = "samples/06 Open Hat.flac"
+choke = 1
+color = "#ffffff"
+
+[[pads]]
+pad = 7
+sample = "samples/07 Zap.flac"
+choke = 0
+color = "#ffd60a"
+
+[[pads]]
+pad = 8
+sample = "samples/08 Coin.flac"
+choke = 0
+color = "#ffd60a"
+
+[[pads]]
+pad = 9
+sample = "samples/09 808 Crush C.flac"
+choke = 2
+color = "#ff2bd6"
+
+[[pads]]
+pad = 10
+sample = "samples/10 Blip Up.flac"
+choke = 0
+color = "#ffd60a"
+
+[[pads]]
+pad = 11
+sample = "samples/11 Blip Down.flac"
+choke = 0
+color = "#ffd60a"
+
+[[pads]]
+pad = 12
+sample = "samples/12 Laser.flac"
+choke = 0
+color = "#ffd60a"
+
+[[pads]]
+pad = 13
+sample = "samples/13 Hyper Chord.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 14
+sample = "samples/14 Bell.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 15
+sample = "samples/15 Voice.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 16
+sample = "samples/16 Chip Arp.flac"
+choke = 0
+color = "#30d158"

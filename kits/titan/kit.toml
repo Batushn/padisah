@@ -1,0 +1,103 @@
+name = "Titan"
+author = "Padisah"
+license = "CC0-1.0"
+description = "Trailer percussion: timpani, concert bass drum, gong, anvil, cymbal swells, braam, riser and impact."
+tags = ["cinematic", "orchestral", "trailer"]
+color = "#ffffff"
+banner = "banner.png"
+
+[[pads]]
+pad = 1
+sample = "samples/01 Boom.flac"
+choke = 0
+color = "#ff2d55"
+
+[[pads]]
+pad = 2
+sample = "samples/02 Snare Ensemble.flac"
+choke = 0
+color = "#ffd60a"
+
+[[pads]]
+pad = 3
+sample = "samples/03 Taiko.flac"
+choke = 0
+color = "#ff2d55"
+
+[[pads]]
+pad = 4
+sample = "samples/04 Anvil.flac"
+choke = 0
+color = "#2f6bff"
+
+[[pads]]
+pad = 5
+sample = "samples/05 Timpani Low.flac"
+choke = 0
+color = "#2f6bff"
+
+[[pads]]
+pad = 6
+sample = "samples/06 Timpani Mid.flac"
+choke = 0
+color = "#2f6bff"
+
+[[pads]]
+pad = 7
+sample = "samples/07 Timpani High.flac"
+choke = 0
+color = "#2f6bff"
+
+[[pads]]
+pad = 8
+sample = "samples/08 Timpani Roll.flac"
+choke = 0
+color = "#2f6bff"
+
+[[pads]]
+pad = 9
+sample = "samples/09 Gong.flac"
+choke = 0
+color = "#ffffff"
+
+[[pads]]
+pad = 10
+sample = "samples/10 Cymbal Swell.flac"
+choke = 0
+color = "#ffffff"
+
+[[pads]]
+pad = 11
+sample = "samples/11 Cymbal Crash.flac"
+choke = 0
+color = "#ffffff"
+
+[[pads]]
+pad = 12
+sample = "samples/12 Brake Drum.flac"
+choke = 0
+color = "#2f6bff"
+
+[[pads]]
+pad = 13
+sample = "samples/13 Braam D.flac"
+choke = 0
+color = "#b026ff"
+
+[[pads]]
+pad = 14
+sample = "samples/14 Bell C.flac"
+choke = 0
+color = "#b026ff"
+
+[[pads]]
+pad = 15
+sample = "samples/15 Riser.flac"
+choke = 0
+color = "#00e5ff"
+
+[[pads]]
+pad = 16
+sample = "samples/16 Impact.flac"
+choke = 0
+color = "#00e5ff"

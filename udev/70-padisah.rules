@@ -1,0 +1,12 @@
+# Padisah — let the logged-in user access Native Instruments controllers
+# and create the virtual keyboard used by Keys mode.
+#
+# Install:  sudo cp 70-padisah.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger
+# Then unplug and replug the controller.
+
+# All Native Instruments USB devices (vendor 17cc), raw HID access
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="17cc", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="17cc", TAG+="uaccess"
+
+# Virtual keyboard for Keys mode
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"

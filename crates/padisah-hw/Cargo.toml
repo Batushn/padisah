@@ -1,0 +1,11 @@
+[package]
+name = "padisah-hw"
+description = "Open-source drivers for Native Instruments Maschine controllers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hidapi = "2.6"
+anyhow = "1"
+log = "0.4"

@@ -1,0 +1,103 @@
+name = "Tropic"
+author = "Padisah"
+license = "CC0-1.0"
+description = "Hand percussion with a soft club kick and log drum bass in A minor."
+tags = ["afrobeats", "amapiano", "latin", "percussion"]
+color = "#30d158"
+banner = "banner.png"
+
+[[pads]]
+pad = 1
+sample = "samples/01 Kick.flac"
+choke = 0
+color = "#2f6bff"
+
+[[pads]]
+pad = 2
+sample = "samples/02 Rim Snare.flac"
+choke = 0
+color = "#ffffff"
+
+[[pads]]
+pad = 3
+sample = "samples/03 Clap.flac"
+choke = 0
+color = "#ffffff"
+
+[[pads]]
+pad = 4
+sample = "samples/04 Shaker.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 5
+sample = "samples/05 Closed Hat.flac"
+choke = 1
+color = "#ffd60a"
+
+[[pads]]
+pad = 6
+sample = "samples/06 Open Hat.flac"
+choke = 1
+color = "#ffd60a"
+
+[[pads]]
+pad = 7
+sample = "samples/07 Clave.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 8
+sample = "samples/08 Cowbell.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 9
+sample = "samples/09 Conga Low.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 10
+sample = "samples/10 Conga Mid.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 11
+sample = "samples/11 Conga High.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 12
+sample = "samples/12 Bongo.flac"
+choke = 0
+color = "#30d158"
+
+[[pads]]
+pad = 13
+sample = "samples/13 Log Drum A.flac"
+choke = 2
+color = "#2f6bff"
+
+[[pads]]
+pad = 14
+sample = "samples/14 Log Drum E.flac"
+choke = 2
+color = "#2f6bff"
+
+[[pads]]
+pad = 15
+sample = "samples/15 Kalimba Am.flac"
+choke = 0
+color = "#ff2bd6"
+
+[[pads]]
+pad = 16
+sample = "samples/16 Agogo.flac"
+choke = 0
+color = "#30d158"

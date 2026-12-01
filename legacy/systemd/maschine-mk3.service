@@ -1,0 +1,11 @@
+[Unit]
+Description=Maschine Mikro MK3 Linux MIDI sürücüsü
+After=sound.target pipewire.service
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/share/maschine-mk3/maschine_mk3.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

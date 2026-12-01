@@ -1,0 +1,33 @@
+# Maschine Mikro MK3 sürücü ayarları
+# Kopyala: ~/.config/maschine-mk3/config.toml  (install.sh bunu otomatik yapar)
+# Sadece değiştirmek istediğin satırları bırakman yeterli.
+
+[midi]
+client_name = "Maschine Mikro MK3"
+port_name = "Maschine Mikro MK3"
+pad_channel = 1          # padlar, touch strip
+control_channel = 16     # tuşlar ve encoder CC'leri
+
+[pads]
+base_note = 36           # Pad 1 (sol alt) = 36 (C1/C2, GM davul: kick). Pad 2 = 37, ...
+# 16 notalık özel düzen (Pad 1..16, soldan sağa, alttan üste). Boş bırakılırsa base_note'tan artar.
+# notes = [36, 38, 42, 46, 41, 43, 45, 49, 37, 39, 51, 53, 55, 57, 59, 60]
+velocity_curve = 1.0     # 0.6 = hafif vuruşlar daha yüksek çıkar, 1.5 = daha sert vurman gerekir
+velocity_min = 1
+fixed_velocity = 127     # "Fixed Vel" tuşu açıkken
+aftertouch = "poly"      # off | poly | channel
+idle_color = "blue"      # off red orange lightorange warmyellow yellow lime green mint
+hit_color = "white"      # cyan turquoise blue plum violet purple magenta fuchsia white
+idle_brightness = "dim"  # off | dim | normal
+
+[controls]
+button_cc_base = 20      # Tuş numarası + 20 = CC (Maschine=20, Star=21, ... Play=42, Rec=43, Stop=44, Shift=45)
+builtin_octave = true    # Left/Right = oktav -/+ (false yaparsan CC gönderirler)
+builtin_fixed_velocity = true
+encoder_cc = 70
+encoder_mode = "relative"  # relative: 65=+1, 63=-1 ... | absolute: 0-127 (Shift basılıyken 8'er adım)
+strip_mode = "cc"          # cc | pitchbend
+strip_cc = 1               # 1 = mod wheel
+
+[display]
+enabled = true
