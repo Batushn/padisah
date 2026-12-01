@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/pads.gif" alt="Padisah playing a beat" width="760">
+  <img src="docs/media/pads.webp" alt="Padisah playing a beat" width="760">
 </p>
 
 > **Beta.** Padisah is used every day on a Maschine Mikro MK3, but it is young.
@@ -56,13 +56,13 @@
 piano roll for instruments and a waveform editor that trims, reverses and
 chops samples onto pads.
 
-<p align="center"><img src="docs/media/studio.gif" alt="The Studio's step grid with the playhead running" width="760"></p>
+<p align="center"><img src="docs/media/studio.webp" alt="The Studio's step grid with the playhead running" width="760"></p>
 
 **Mixer (F9).** A master and 16 inserts with faders, pan, meters and 8
 effect slots each. Effects open as their own poster, mascot included: here,
 Puff the cloud from Padisah Reverb, calling out with the beat.
 
-<p align="center"><img src="docs/media/mixer.gif" alt="The mixer with Padisah Reverb on the master" width="760"></p>
+<p align="center"><img src="docs/media/mixer.webp" alt="The mixer with Padisah Reverb on the master" width="760"></p>
 
 <table>
   <tr>
