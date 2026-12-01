@@ -104,7 +104,7 @@ Download the zip for your system from the **[latest release](https://github.com/
 git clone https://github.com/Batushn/padisah && cd padisah
 cargo run --release
 ```
-On Linux you need the ALSA and udev development headers to build (`libasound2-dev libudev-dev` on Debian/Ubuntu; included in `alsa-lib` / `systemd-libs` on Arch).
+On Linux you need the ALSA, udev and PipeWire development headers and clang to build (`libasound2-dev libudev-dev libpipewire-0.3-dev libclang-dev` on Debian/Ubuntu; `alsa-lib`, `systemd-libs`, `pipewire` and `clang` on Arch).
 
 ### Platform notes
 
