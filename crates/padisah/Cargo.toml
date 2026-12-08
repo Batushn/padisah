@@ -10,6 +10,9 @@ padisah-hw = { path = "../padisah-hw" }
 # Padisah FX plugins, DSP only (no plugin host or GUI)
 padisah-saturator = { git = "https://github.com/Batushn/padisah-fx", branch = "main", default-features = false }
 padisah-reverb = { git = "https://github.com/Batushn/padisah-fx", branch = "main", default-features = false }
+padisah-delay = { git = "https://github.com/Batushn/padisah-fx", branch = "main", default-features = false }
+padisah-compressor = { git = "https://github.com/Batushn/padisah-fx", branch = "main", default-features = false }
+padisah-eq = { git = "https://github.com/Batushn/padisah-fx", branch = "main", default-features = false }
 padisah-fx-dsp = { git = "https://github.com/Batushn/padisah-fx", branch = "main" }
 padisah-fx-art = { git = "https://github.com/Batushn/padisah-fx", branch = "main" }
 anyhow = "1"

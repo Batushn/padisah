@@ -27,6 +27,12 @@ pub(super) struct PosterAnim {
     bounds: Option<Rect>,
 }
 
+/// Mix two colours (`t` = 0 is `a`).
+fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
+    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
 fn col(c: [u8; 4]) -> Color32 {
     Color32::from_rgba_unmultiplied(c[0], c[1], c[2], c[3])
 }
@@ -95,7 +101,23 @@ pub(super) fn poster(ui: &mut egui::Ui, slot: &mut Slot, activity: f32, anim: &m
         *anim = PosterAnim { effect: info.id.into(), hop_y: -200.0, ..Default::default() };
     }
 
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), HEIGHT), Sense::hover());
+    // as tall as the controls need: word rows, one row of switches, knobs
+    let width = ui.available_width();
+    let left_w = width * 0.4;
+    let pill_room = width - 18.0 - left_w - 8.0;
+    let measurer = ui.painter().clone();
+    let measure = move |text: &str, size: f32| measurer.layout_no_wrap(text.to_string(), brand::poster_sans(size), bone).size().x;
+    // a word choice too wide for its row becomes a ‹ value › stepper
+    let stepper = |names: &[&str], label: &str| {
+        names.len() > 6 || names.iter().map(|n| measure(n, 13.5) + 24.0).sum::<f32>() + measure(label, 12.5) + 8.0 > pill_room
+    };
+    let choices = info.params.iter().filter(|p| matches!(p.kind, ParamKind::Choice(_))).count();
+    let toggles: Vec<&ParamInfo> = info.params.iter().filter(|p| p.kind == ParamKind::Toggle).collect();
+    let n_knobs = info.params.iter().filter(|p| !p.main && matches!(p.kind, ParamKind::Linear(_) | ParamKind::Db | ParamKind::Percent)).count();
+    let per_row_est = (((width - 14.0 - left_w) / 64.0).floor() as usize).max(1);
+    let word_rows = choices + usize::from(!toggles.is_empty());
+    let height = (64.0 + word_rows as f32 * 30.0 + n_knobs.div_ceil(per_row_est) as f32 * 62.0 + 10.0).max(HEIGHT);
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, height), Sense::hover());
     let painter = ui.painter_at(rect);
     let bypass = !slot.on;
     let paper = if bypass { paper.gamma_multiply(0.45) } else { paper };
@@ -126,40 +148,58 @@ pub(super) fn poster(ui: &mut egui::Ui, slot: &mut Slot, activity: f32, anim: &m
     // ------------------------------------------------------------- word choices
     let mut y = o.y + 64.0;
     for p in info.params {
-        match p.kind {
-            ParamKind::Choice(names) => {
-                let cur = slot.value(p.id, p.default).round() as usize;
-                let mut x = rect.max.x - 18.0;
-                for (k, n) in names.iter().enumerate().rev() {
-                    let r = pill(ui, &painter, Pos2::new(x, y), n, cur == k, bone, paper, 13.5);
-                    if r.clicked() {
-                        slot.params.insert(p.id.into(), k as f32);
-                        anim.hop_v = -360.0;
-                    }
-                    x = r.rect.min.x - 2.0;
+        let ParamKind::Choice(names) = p.kind else { continue };
+        let label = p.name.to_lowercase();
+        let cur = (slot.value(p.id, p.default).round().max(0.0) as usize).min(names.len() - 1);
+        let mut x = rect.max.x - 18.0;
+        if stepper(names, &label) {
+            // step through a long list (note values) or one too wide
+            for (arrow, step) in [("›", 1i32), ("", 0), ("‹", -1)] {
+                let text = if step == 0 { names[cur] } else { arrow };
+                let r = pill(ui, &painter, Pos2::new(x, y), text, step == 0, bone, paper, 13.5);
+                if r.clicked() && step != 0 {
+                    let k = (cur as i32 + step).clamp(0, names.len() as i32 - 1);
+                    slot.params.insert(p.id.into(), k as f32);
+                    anim.hop_v = -300.0;
                 }
-                painter.text(Pos2::new(x - 8.0, y), Align2::RIGHT_CENTER, p.name.to_lowercase(), brand::poster_sans(12.5), faint);
-                y += 30.0;
+                x = r.rect.min.x - 2.0;
             }
-            ParamKind::Toggle => {
-                let on = slot.value(p.id, p.default) >= 0.5;
-                let r = pill(ui, &painter, Pos2::new(rect.max.x - 18.0, y), p.name, on, bone, paper, 13.5);
+        } else {
+            for (k, n) in names.iter().enumerate().rev() {
+                let r = pill(ui, &painter, Pos2::new(x, y), n, cur == k, bone, paper, 13.5);
                 if r.clicked() {
-                    slot.params.insert(p.id.into(), if on { 0.0 } else { 1.0 });
+                    slot.params.insert(p.id.into(), k as f32);
+                    anim.hop_v = -360.0;
                 }
-                y += 30.0;
+                x = r.rect.min.x - 2.0;
             }
-            _ => {}
         }
+        painter.text(Pos2::new(x - 8.0, y), Align2::RIGHT_CENTER, label, brand::poster_sans(12.5), faint);
+        y += 30.0;
+    }
+    // the switches share one row
+    if !toggles.is_empty() {
+        let mut x = rect.max.x - 18.0;
+        for p in toggles.iter().rev() {
+            let on = slot.value(p.id, p.default) >= 0.5;
+            let r = pill(ui, &painter, Pos2::new(x, y), p.name, on, bone, paper, 13.5);
+            if r.clicked() {
+                slot.params.insert(p.id.into(), if on { 0.0 } else { 1.0 });
+            }
+            x = r.rect.min.x - 4.0;
+        }
+        y += 30.0;
     }
 
     // ------------------------------------------------------------- knobs
     let knobs: Vec<&ParamInfo> = info.params.iter().filter(|p| !p.main && matches!(p.kind, ParamKind::Linear(_) | ParamKind::Db | ParamKind::Percent)).collect();
-    let left = rect.min.x + rect.width() * 0.4;
+    let left = rect.min.x + left_w;
     let (kw, kh) = (64.0, 74.0);
     let per_row = (((rect.max.x - 14.0 - left) / kw).floor() as usize).max(1);
     let rows = knobs.len().div_ceil(per_row);
-    let top = (rect.max.y - 10.0 - rows as f32 * kh).max(y + 6.0);
+    // squeeze the rows a little when there are many knobs, so they all fit
+    let kh = ((rect.max.y - 8.0 - (y - 8.0)) / rows.max(1) as f32).clamp(60.0, kh);
+    let top = (rect.max.y - 8.0 - rows as f32 * kh).max(y - 8.0);
     for (i, p) in knobs.iter().enumerate() {
         let (r, c) = (i / per_row, i % per_row);
         let in_row = (knobs.len() - r * per_row).min(per_row);
@@ -173,6 +213,13 @@ pub(super) fn poster(ui: &mut egui::Ui, slot: &mut Slot, activity: f32, anim: &m
 
     // ------------------------------------------------------------- numerals
     let Some(mp) = main else { return };
+    // synced to the tempo, the numerals are the note value instead (the
+    // Delay's time)
+    let synced = info.params.iter().any(|p| p.id == "sync" && slot.value(p.id, p.default) >= 0.5);
+    let mp = match info.params.iter().find(|p| p.id == "division") {
+        Some(d) if synced => d,
+        _ => mp,
+    };
     let value = slot.value(mp.id, mp.default);
     let target = mp.normalize(value);
     // the numerals roll to a new value on a spring
@@ -183,6 +230,7 @@ pub(super) fn poster(ui: &mut egui::Ui, slot: &mut Slot, activity: f32, anim: &m
         Some((n, u)) => (n.to_string(), u.to_string()),
         None => match mp.kind {
             ParamKind::Percent => (text.trim_end_matches('%').to_string(), "%".to_string()),
+            ParamKind::Choice(_) => (mp.format(value), "note".to_string()),
             _ => (text.clone(), String::new()),
         },
     };
@@ -194,9 +242,19 @@ pub(super) fn poster(ui: &mut egui::Ui, slot: &mut Slot, activity: f32, anim: &m
         galley = painter.layout_no_wrap(num, brand::poster_font(size), bone);
     }
     let gpos = Pos2::new(rect.min.x + 20.0, rect.max.y - galley.size().y * 0.98);
+    let grect = Rect::from_min_size(gpos, galley.size());
+    // the mascot is the star: it stands in the middle of the numerals, on a
+    // big flat sun just off the paper colour
+    // the same presence for every mascot: smaller drawings get scaled up
+    let tall = (mascot.feet[1] - mascot.centre[1]).max(20.0);
+    let scale = 0.7 * (84.0 / tall).sqrt() * (rect.height() / HEIGHT).min(1.0);
+    let feet = Pos2::new(grect.center().x, grect.min.y + size * 0.3);
+    let sun = feet + Vec2::new(0.0, (mascot.centre[1] - mascot.feet[1]) * scale + 6.0);
+    let sun_r = (138.0 * scale).min(sun.y - o.y - 58.0).max(40.0);
+    painter.circle_filled(sun, sun_r, mix(paper, bone, 0.09));
+    painter.circle_stroke(sun, sun_r + 8.0, Stroke::new(1.5, mix(paper, bone, 0.14)));
     let echo = 6.0;
     painter.galley_with_override_text_color(gpos + Vec2::new(echo, -echo * 0.5), galley.clone(), ink.gamma_multiply(0.22));
-    let grect = Rect::from_min_size(gpos, galley.size());
     painter.galley(gpos, galley, bone);
     if !unit.is_empty() {
         painter.text(Pos2::new(grect.max.x + 4.0, grect.max.y - size * 0.13), Align2::LEFT_BOTTOM, unit, brand::poster_sans(20.0), soft);
@@ -215,17 +273,15 @@ pub(super) fn poster(ui: &mut egui::Ui, slot: &mut Slot, activity: f32, anim: &m
     }
 
     // ------------------------------------------------------------- mascot
-    let (flag, tone) = mixer::mascot_traits(slot);
+    let (flag, tone, style) = mixer::mascot_traits(slot);
     mascot_step(ui, anim, activity, dt);
-    let scale = (size / 172.0 * 0.62).clamp(0.4, 0.62);
-    // standing on the cap height of the numerals
-    let feet = Pos2::new(grect.min.x + grect.width() * 0.6, grect.min.y + size * 0.3);
     let mood = Mood {
         t: now as f32,
         energy: if bypass { 0.0 } else { anim.energy },
         amount: target,
         flag,
         tone,
+        style,
         look: [anim.look.x, anim.look.y],
         blink: blink(now, info.id.len() as u64 * 13),
         happy: anim.happy,

@@ -4912,6 +4912,6 @@ mod tests {
                 .iter()
                 .all(|p| p.is_none())
         );
-        assert!(boot_button(0, 1.0) == Some(0.0) && boot_button(0, BOOT_SECS) == None);
+        assert!(boot_button(0, 1.0) == Some(0.0) && boot_button(0, BOOT_SECS).is_none());
     }
 }

@@ -23,7 +23,13 @@ const MAX_PDC: usize = 8192;
 
 /// Effects that can go into a slot.
 pub fn effects() -> &'static [&'static EffectInfo] {
-    static ALL: [&EffectInfo; 2] = [&padisah_saturator::dsp::effect::INFO, &padisah_reverb::dsp::effect::INFO];
+    static ALL: [&EffectInfo; 5] = [
+        &padisah_saturator::dsp::effect::INFO,
+        &padisah_reverb::dsp::effect::INFO,
+        &padisah_delay::dsp::effect::INFO,
+        &padisah_compressor::dsp::effect::INFO,
+        &padisah_eq::dsp::effect::INFO,
+    ];
     &ALL
 }
 
@@ -36,16 +42,36 @@ pub fn mascot(id: &str) -> Option<&'static padisah_fx_art::Mascot> {
     match id {
         "saturator" => Some(&padisah_saturator::pep::MASCOT),
         "reverb" => Some(&padisah_reverb::puff::MASCOT),
+        "delay" => Some(&padisah_delay::snail::MASCOT),
+        "compressor" => Some(&padisah_compressor::squeeze::MASCOT),
+        "eq" => Some(&padisah_eq::trill::MASCOT),
         _ => None,
     }
 }
 
 /// The mascot's switch and character setting from a slot's settings
-/// (the Reverb's Freeze and Era).
-pub fn mascot_traits(slot: &Slot) -> (bool, f32) {
+/// and variant (the Reverb's Freeze and Era; the Delay's Hold, Feedback and
+/// Twist; the Compressor's Smash, Colour and character; the EQ's high shelf,
+/// low shelf and character).
+pub fn mascot_traits(slot: &Slot) -> (bool, f32, u8) {
     match slot.effect.as_str() {
-        "reverb" => (slot.value("freeze", 0.0) >= 0.5, slot.value("era", 0.0) / 3.0),
-        _ => (false, 0.0),
+        "reverb" => (slot.value("freeze", 0.0) >= 0.5, slot.value("era", 0.0) / 3.0, 0),
+        "delay" => (
+            slot.value("hold", 0.0) >= 0.5,
+            (slot.value("feedback", 0.45) / 1.1).clamp(0.0, 1.0),
+            slot.value("twist", 0.0).round().clamp(0.0, 4.0) as u8,
+        ),
+        "compressor" => (
+            slot.value("smash", 0.0) >= 0.5,
+            slot.value("colour", 0.0).clamp(0.0, 1.0),
+            slot.value("mode", 0.0).round().clamp(0.0, 3.0) as u8,
+        ),
+        "eq" => (
+            slot.value("highgain", 0.0) > 1.0,
+            (slot.value("lowgain", 0.0) / 12.0).clamp(-1.0, 1.0) * 0.5 + 0.5,
+            slot.value("mode", 0.0).round().clamp(0.0, 2.0) as u8,
+        ),
+        _ => (false, 0.0, 0),
     }
 }
 
@@ -54,6 +80,9 @@ pub fn create(slot: &Slot, rate: f32) -> Option<Box<dyn Effect>> {
     let mut e: Box<dyn Effect> = match slot.effect.as_str() {
         "saturator" => Box::new(padisah_saturator::dsp::effect::SaturatorEffect::new(rate)),
         "reverb" => Box::new(padisah_reverb::dsp::effect::ReverbEffect::new(rate)),
+        "delay" => Box::new(padisah_delay::dsp::effect::DelayEffect::new(rate)),
+        "compressor" => Box::new(padisah_compressor::dsp::effect::CompressorEffect::new(rate)),
+        "eq" => Box::new(padisah_eq::dsp::effect::EqEffect::new(rate)),
         _ => return None,
     };
     let info = e.info();
@@ -371,6 +400,8 @@ pub struct Bus {
     /// Chains the bus is done with, to be dropped off the audio thread.
     trash: crossbeam_channel::Sender<Vec<Box<dyn Effect>>>,
     smooth: f32,
+    /// The song tempo, for effects that sync to it.
+    tempo: f32,
 }
 
 impl Bus {
@@ -381,6 +412,17 @@ impl Bus {
             keys_route: crate::config::GROUPS as u8 + 1,
             trash,
             smooth: (1.0 / (0.01 * rate)).min(1.0),
+            tempo: 120.0,
+        }
+    }
+
+    /// Tell every effect the song tempo (the Delay syncs to it).
+    pub fn set_tempo(&mut self, bpm: f32) {
+        self.tempo = bpm;
+        for t in &mut self.tracks {
+            for e in &mut t.chain {
+                e.set_tempo(bpm);
+            }
         }
     }
 
@@ -417,6 +459,9 @@ impl Bus {
             MixCmd::Chain { track, mut chain } => {
                 if let Some(t) = self.tracks.get_mut(track as usize) {
                     std::mem::swap(&mut t.chain, &mut chain);
+                    for e in &mut t.chain {
+                        e.set_tempo(self.tempo);
+                    }
                     t.latency = t.chain.iter().map(|e| e.latency()).sum();
                     t.activity = [0.0; SLOTS];
                     let _ = self.trash.try_send(chain);

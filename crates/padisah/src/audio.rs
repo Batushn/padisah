@@ -776,6 +776,7 @@ impl Mixer {
                 self.metro_bpm = bpm.clamp(20.0, 300.0);
                 self.fx.set_bpm(bpm);
                 self.build.set_bpm(bpm);
+                self.bus.set_tempo(bpm);
                 self.sync_cursors();
             }
             AudioCmd::Loop(c) => self.loop_cmd(c),
