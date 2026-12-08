@@ -23,12 +23,13 @@ const MAX_PDC: usize = 8192;
 
 /// Effects that can go into a slot.
 pub fn effects() -> &'static [&'static EffectInfo] {
-    static ALL: [&EffectInfo; 5] = [
+    static ALL: [&EffectInfo; 6] = [
         &padisah_saturator::dsp::effect::INFO,
         &padisah_reverb::dsp::effect::INFO,
         &padisah_delay::dsp::effect::INFO,
         &padisah_compressor::dsp::effect::INFO,
         &padisah_eq::dsp::effect::INFO,
+        &padisah_limiter::dsp::effect::INFO,
     ];
     &ALL
 }
@@ -45,6 +46,7 @@ pub fn mascot(id: &str) -> Option<&'static padisah_fx_art::Mascot> {
         "delay" => Some(&padisah_delay::snail::MASCOT),
         "compressor" => Some(&padisah_compressor::squeeze::MASCOT),
         "eq" => Some(&padisah_eq::trill::MASCOT),
+        "limiter" => Some(&padisah_limiter::brick::MASCOT),
         _ => None,
     }
 }
@@ -52,7 +54,7 @@ pub fn mascot(id: &str) -> Option<&'static padisah_fx_art::Mascot> {
 /// The mascot's switch and character setting from a slot's settings
 /// and variant (the Reverb's Freeze and Era; the Delay's Hold, Feedback and
 /// Twist; the Compressor's Smash, Colour and character; the EQ's high shelf,
-/// low shelf and character).
+/// low shelf and character; the Limiter's true peak and character).
 pub fn mascot_traits(slot: &Slot) -> (bool, f32, u8) {
     match slot.effect.as_str() {
         "reverb" => (slot.value("freeze", 0.0) >= 0.5, slot.value("era", 0.0) / 3.0, 0),
@@ -71,6 +73,11 @@ pub fn mascot_traits(slot: &Slot) -> (bool, f32, u8) {
             (slot.value("lowgain", 0.0) / 12.0).clamp(-1.0, 1.0) * 0.5 + 0.5,
             slot.value("mode", 0.0).round().clamp(0.0, 2.0) as u8,
         ),
+        "limiter" => (
+            slot.value("truepeak", 1.0) >= 0.5,
+            0.0,
+            slot.value("mode", 0.0).round().clamp(0.0, 2.0) as u8,
+        ),
         _ => (false, 0.0, 0),
     }
 }
@@ -83,6 +90,7 @@ pub fn create(slot: &Slot, rate: f32) -> Option<Box<dyn Effect>> {
         "delay" => Box::new(padisah_delay::dsp::effect::DelayEffect::new(rate)),
         "compressor" => Box::new(padisah_compressor::dsp::effect::CompressorEffect::new(rate)),
         "eq" => Box::new(padisah_eq::dsp::effect::EqEffect::new(rate)),
+        "limiter" => Box::new(padisah_limiter::dsp::effect::LimiterEffect::new(rate)),
         _ => return None,
     };
     let info = e.info();
