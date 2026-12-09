@@ -25,6 +25,9 @@ pub(super) struct PosterAnim {
     shown: f32,
     shown_v: f32,
     bounds: Option<Rect>,
+    /// The user's presets, read when the list opens.
+    user: Vec<padisah_fx_dsp::preset::UserPreset>,
+    naming: String,
 }
 
 /// Mix two colours (`t` = 0 is `a`).
@@ -98,7 +101,7 @@ pub(super) fn poster(ui: &mut egui::Ui, slot: &mut Slot, activity: f32, anim: &m
     let dt = ui.input(|i| i.stable_dt).clamp(0.001, 0.1);
     let now = ui.input(|i| i.time);
     if anim.effect != info.id {
-        *anim = PosterAnim { effect: info.id.into(), hop_y: -200.0, ..Default::default() };
+        *anim = PosterAnim { effect: info.id.into(), hop_y: -200.0, user: mixer::user_presets(info), ..Default::default() };
     }
 
     // as tall as the controls need: word rows, one row of switches, knobs
@@ -125,7 +128,6 @@ pub(super) fn poster(ui: &mut egui::Ui, slot: &mut Slot, activity: f32, anim: &m
     let o = rect.min;
 
     // ------------------------------------------------------------- title
-    painter.text(o + Vec2::new(22.0, 26.0), Align2::LEFT_CENTER, format!("Padisah FX {}", info.name), brand::poster_sans(21.0), bone);
     let main = info.params.iter().find(|p| p.main);
     if let Some(p) = main {
         painter.text(o + Vec2::new(22.0, 50.0), Align2::LEFT_CENTER, p.name.to_lowercase(), brand::poster_sans(14.0), soft);
@@ -138,12 +140,19 @@ pub(super) fn poster(ui: &mut egui::Ui, slot: &mut Slot, activity: f32, anim: &m
         if r.clicked() {
             if label == "Reset" {
                 slot.params.clear();
+                slot.preset.clear();
             } else {
                 slot.on = !slot.on;
             }
         }
         x = r.rect.min.x - 6.0;
     }
+    // the title gives up its "Padisah FX" when the preset name needs room
+    let full = format!("Padisah FX {}", info.name);
+    let full_w = painter.layout_no_wrap(full.clone(), brand::poster_sans(21.0), bone).size().x;
+    let title_text = if x - 8.0 - (o.x + 22.0 + full_w + 12.0) >= 90.0 + 150.0 { full } else { info.name.to_string() };
+    let title = painter.text(o + Vec2::new(22.0, 26.0), Align2::LEFT_CENTER, title_text, brand::poster_sans(21.0), bone);
+    presets(ui, &painter, slot, info, anim, Pos2::new(x - 8.0, o.y + 26.0), title.max.x + 12.0, bone, paper);
 
     // ------------------------------------------------------------- word choices
     let mut y = o.y + 64.0;
@@ -341,6 +350,120 @@ fn mascot_step(ui: &egui::Ui, a: &mut PosterAnim, activity: f32, dt: f32) {
         a.squash += a.squash_v * h;
     }
     a.squash = a.squash.clamp(-1.2, 1.2);
+}
+
+/// `‹ preset ›`, right-aligned at `right_mid`: the arrows step through the
+/// factory presets and the user's own, the name opens the list (with a
+/// field to save the current sound).
+#[allow(clippy::too_many_arguments)]
+fn presets(ui: &mut egui::Ui, p: &egui::Painter, slot: &mut Slot, info: &'static padisah_fx_dsp::effect::EffectInfo, anim: &mut PosterAnim, right_mid: Pos2, left_limit: f32, bone: Color32, paper: Color32) {
+    use padisah_fx_dsp::preset;
+    const USER: &str = "user/";
+    // every entry by key: "" is Init (all defaults)
+    let mut keys: Vec<String> = vec![String::new()];
+    keys.extend(info.presets.iter().map(|p| p.name.to_string()));
+    keys.extend(anim.user.iter().map(|u| format!("{USER}{}", u.name)));
+    let lookup = |key: &str, user: &[preset::UserPreset], id: &str| -> Option<f32> {
+        if let Some(n) = key.strip_prefix(USER) {
+            user.iter().find(|u| u.name == n).and_then(|u| u.value(id))
+        } else {
+            info.presets.iter().find(|p| p.name == key).and_then(|p| p.value(id))
+        }
+    };
+    let cur = slot.preset.clone();
+    let modified = !slot.matches_preset(|id| lookup(&cur, &anim.user, id));
+    let mut name = if cur.is_empty() { "Init".to_string() } else { cur.strip_prefix(USER).unwrap_or(&cur).to_string() };
+    if modified {
+        name.push('*');
+    }
+    // shorten a long name to fit between the title and the switches
+    let room = right_mid.x - left_limit - 90.0;
+    let wide = |t: &str| p.layout_no_wrap(t.to_string(), brand::poster_sans(14.0), bone).size().x;
+    while wide(&name) > room && name.chars().count() > 4 {
+        let keep: String = name.trim_end_matches('…').chars().collect();
+        let mut keep: Vec<char> = keep.chars().collect();
+        keep.pop();
+        name = keep.into_iter().collect::<String>().trim_end().to_string() + "…";
+    }
+    let mut load: Option<String> = None;
+    let at = keys.iter().position(|k| *k == cur);
+    let mut x = right_mid.x;
+    let mut name_resp = None;
+    for (text, step) in [("›", 1i32), ("", 0), ("‹", -1)] {
+        let label = if step == 0 { name.as_str() } else { text };
+        let r = pill(ui, p, Pos2::new(x, right_mid.y), label, false, bone, paper, 14.0);
+        if step != 0 && r.clicked() {
+            let n = keys.len() as i32;
+            let i = at.map(|i| (i as i32 + step).rem_euclid(n)).unwrap_or(0);
+            load = Some(keys[i as usize].clone());
+        }
+        x = r.rect.min.x - 2.0;
+        if step == 0 {
+            name_resp = Some(r);
+        }
+    }
+    let name_resp = name_resp.unwrap();
+    if name_resp.clicked() {
+        anim.user = crate::mixer::user_presets(info);
+        anim.naming = cur.strip_prefix(USER).unwrap_or("").to_string();
+    }
+    egui::Popup::menu(&name_resp).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        ui.set_min_width(220.0);
+        egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+            if ui.selectable_label(cur.is_empty(), "Init").clicked() {
+                load = Some(String::new());
+            }
+            let mut tag = "";
+            for pr in info.presets {
+                if pr.tag != tag {
+                    tag = pr.tag;
+                    ui.add_space(4.0);
+                    ui.weak(tag);
+                }
+                if ui.selectable_label(cur == pr.name, pr.name).clicked() {
+                    load = Some(pr.name.into());
+                }
+            }
+            ui.add_space(4.0);
+            ui.weak("Yours");
+            if anim.user.is_empty() {
+                ui.weak("Save a sound below and it shows up here");
+            }
+            let mut gone = None;
+            for u in &anim.user {
+                let key = format!("{USER}{}", u.name);
+                ui.horizontal(|ui| {
+                    if ui.selectable_label(cur == key, &u.name).clicked() {
+                        load = Some(key.clone());
+                    }
+                    if ui.small_button("×").on_hover_text("Delete this preset").clicked() {
+                        gone = Some(u.name.clone());
+                    }
+                });
+            }
+            if let Some(n) = gone {
+                let _ = preset::delete_user(info.id, &n);
+                anim.user = crate::mixer::user_presets(info);
+            }
+        });
+        ui.separator();
+        ui.horizontal(|ui| {
+            let field = ui.add(egui::TextEdit::singleline(&mut anim.naming).hint_text("Name your sound").desired_width(150.0));
+            let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            let ok = !anim.naming.trim().is_empty();
+            if (ui.add_enabled(ok, egui::Button::new("Save")).clicked() || (enter && ok)) && preset::save_user(info.id, &slot.to_preset(&anim.naming)).is_ok() {
+                slot.preset = format!("{USER}{}", anim.naming.trim());
+                anim.user = crate::mixer::user_presets(info);
+                ui.close();
+            }
+        });
+    });
+    if let Some(key) = load {
+        let user = std::mem::take(&mut anim.user);
+        slot.load_preset(&key, |id| lookup(&key, &user, id));
+        anim.user = user;
+        anim.hop_v = -360.0;
+    }
 }
 
 /// A word pill, right-aligned at `right_mid`. Selected: filled in bone.

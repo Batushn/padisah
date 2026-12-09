@@ -110,6 +110,9 @@ pub struct Slot {
     pub on: bool,
     /// Parameter values by id; missing ones are at their default.
     pub params: BTreeMap<String, f32>,
+    /// The preset last loaded or saved ("" for none; "user/<name>" for the
+    /// user's own).
+    pub preset: String,
 }
 
 impl Default for Slot {
@@ -118,6 +121,7 @@ impl Default for Slot {
             effect: String::new(),
             on: true,
             params: BTreeMap::new(),
+            preset: String::new(),
         }
     }
 }
@@ -137,6 +141,41 @@ impl Slot {
     pub fn value(&self, id: &str, default: f32) -> f32 {
         self.params.get(id).copied().unwrap_or(default)
     }
+
+    /// Loads a preset: the values it names for this effect, the rest at
+    /// their defaults.
+    pub fn load_preset(&mut self, key: &str, value: impl Fn(&str) -> Option<f32>) {
+        let Some(info) = self.info() else { return };
+        self.params.clear();
+        for p in info.params {
+            if let Some(v) = value(p.id) {
+                self.params.insert(p.id.into(), p.clamp(v));
+            }
+        }
+        self.preset = key.into();
+    }
+
+    /// Whether the values still match a preset.
+    pub fn matches_preset(&self, value: impl Fn(&str) -> Option<f32>) -> bool {
+        let Some(info) = self.info() else { return true };
+        info.params.iter().all(|p| {
+            let want = value(p.id).map(|v| p.clamp(v)).unwrap_or(p.default);
+            (self.value(p.id, p.default) - want).abs() <= 1e-4 * want.abs().max(1.0)
+        })
+    }
+
+    /// The current values as a preset to save.
+    pub fn to_preset(&self, name: &str) -> padisah_fx_dsp::preset::UserPreset {
+        let values = self.info().map(|info| info.params.iter().map(|p| (p.id.to_string(), self.value(p.id, p.default))).collect()).unwrap_or_default();
+        padisah_fx_dsp::preset::UserPreset { name: name.trim().into(), values }
+    }
+}
+
+/// The user's presets Padisah can load for an effect: the ones that set
+/// every parameter it has (the plugin's presets for the EQ, which has more
+/// bands than the mixer's, are left out).
+pub fn user_presets(info: &EffectInfo) -> Vec<padisah_fx_dsp::preset::UserPreset> {
+    padisah_fx_dsp::preset::list_user(info.id).into_iter().filter(|u| info.params.iter().all(|p| u.value(p.id).is_some())).collect()
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
