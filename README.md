@@ -18,6 +18,14 @@
 </p>
 
 <p align="center">
+  <b>Download:</b>
+  <a href="https://github.com/Batushn/padisah/releases/latest/download/padisah-linux-x86_64.zip">Linux</a> ·
+  <a href="https://github.com/Batushn/padisah/releases/latest/download/padisah-windows-x86_64.zip">Windows</a> ·
+  <a href="https://github.com/Batushn/padisah/releases/latest/download/padisah-macos-arm64.zip">macOS</a>
+  (<a href="#install">how to install</a>)
+</p>
+
+<p align="center">
   <img src="docs/media/pads.webp" alt="Padisah playing a beat" width="760">
 </p>
 
@@ -42,8 +50,9 @@
   pads on the pads, in any key and scale, with chords.
 - **Perform** with the touch strip: filter sweeps, delay and reverb throws,
   flanger, crush, beat repeat, gate, pitch bend.
-- **Mix** in an FL Studio style mixer with 16 inserts and real effect plugins
-  from [Padisah FX](https://github.com/Batushn/padisah-fx).
+- **Mix** in an FL Studio style mixer with 16 inserts and six real effects
+  from [Padisah FX](https://github.com/Batushn/padisah-fx): saturator, EQ,
+  compressor, limiter, delay and reverb, each with factory presets.
 - **MIDI controller** for any DAW, with lights the DAW can control.
 - **Macro pad**: every pad and button types a key or shortcut.
 - **Make it yours.** Themes for the pad colours, hit effects, idle and boot
@@ -96,7 +105,22 @@ The app only talks to the `Controller` trait, so a new device works in every mod
 ## Install
 
 ### Download
-Download the zip for your system from the **[latest release](https://github.com/Batushn/padisah/releases)** (beta). On Linux, unzip it and run `./install.sh`; it installs Padisah, an app menu entry and the udev rules. On macOS the build is unsigned: right-click → *Open* the first time.
+
+| | |
+| --- | --- |
+| **Linux** (x86_64) | [padisah-linux-x86_64.zip](https://github.com/Batushn/padisah/releases/latest/download/padisah-linux-x86_64.zip) |
+| **Windows** (x64) | [padisah-windows-x86_64.zip](https://github.com/Batushn/padisah/releases/latest/download/padisah-windows-x86_64.zip) |
+| **macOS** (Apple Silicon) | [padisah-macos-arm64.zip](https://github.com/Batushn/padisah/releases/latest/download/padisah-macos-arm64.zip) |
+
+- **Linux:** unzip it and run `bash install.sh` in the folder; it installs
+  Padisah, an app menu entry and the udev rules (asks for sudo once).
+  Replug the controller afterwards.
+- **Windows:** unzip and run `padisah.exe`.
+- **macOS:** the build is unsigned: right-click → *Open* the first time.
+
+All versions are on the [releases page](https://github.com/Batushn/padisah/releases).
+The same effects are also available as CLAP and VST3 plugins for your DAW:
+[Padisah FX](https://github.com/Batushn/padisah-fx#install).
 
 ### Build from source
 ```bash
@@ -165,7 +189,7 @@ The loops you record are ordinary notes, saved with your session, and the **Stud
 - **Pattern**: a step grid for the pads of a group (click or drag to draw notes, click a note to erase it, right-click to change its velocity) and a piano roll for instrument notes. The playhead follows the controller, and what you draw plays at once.
 - **Sample**: the waveform of the selected pad. Drag to select a part, then *Trim*, *Reverse* or *Normalize*; or **chop** it into 4, 8 or 16 equal slices, or at its hits, straight onto the pads of a group. Edits are written as new files (`Library/Edits`, `Library/Chops`); the original is never changed.
 - **Export**: render the loops to a WAV file, or record a take of your live performance.
-- **Mixer** (*F9*): a master track and 16 inserts, FL Studio style, each with a fader, pan, mute/solo, level meter and 8 effect slots. Each pad group plays on its own insert (A on 1, B on 2, …, instruments on 9); change that under *Routing*, or right-click a pad → *Mixer track* to send a single pad elsewhere. Slots take [Padisah FX](https://github.com/Batushn/padisah-fx) effects (Saturator and Reverb so far): add one, turn it on or off, reorder it, and edit it right there, on the same poster with the same mascot as the plugin. Effect latency is compensated, so tracks never drift, and exports sound the same as playback.
+- **Mixer** (*F9*): a master track and 16 inserts, FL Studio style, each with a fader, pan, mute/solo, level meter and 8 effect slots. Each pad group plays on its own insert (A on 1, B on 2, …, instruments on 9); change that under *Routing*, or right-click a pad → *Mixer track* to send a single pad elsewhere. Slots take [Padisah FX](https://github.com/Batushn/padisah-fx) effects (Saturator, EQ, Compressor, Limiter, Delay and Reverb): add one, turn it on or off, reorder it, and edit it right there, on the same poster with the same mascot as the plugin. The `‹ name ›` at the top of the poster loads the factory presets or your own; type a name in its list to save the slot's sound (the plugins see it too). Effect latency is compensated, so tracks never drift, and exports sound the same as playback.
 
 The transport (play, record, tempo, metronome, loop position) is always in the top bar.
 
@@ -266,7 +290,7 @@ local copy.
 ## Roadmap
 - [x] Sampler, looper, step grid and piano roll, sample editor
 - [x] Mixer with Padisah FX effects (Saturator, Reverb)
-- [ ] More effects: EQ, compressor, limiter, delay
+- [x] More effects: EQ, compressor, limiter, delay, and presets
 - [ ] Arrangement (song) mode and multi-level undo
 - [ ] More controllers: Maschine MK3 (colour displays), Mikro MK2, MK2, Jam, Studio, Maschine+
 - [ ] Translations of the app (Türkçe first)
@@ -282,7 +306,7 @@ controller starts with one capture from your device.
 
 - **Sampler:** Ses kartından doğrudan pada sample alma, 25 hazır kit, 8 grup × 16 pad, note repeat, touch strip ile efektler.
 - **Looper ve Studio:** Çaldıklarını 16 loop'a kaydet, step grid ve piano roll'da düzenle, sample'ları kes ve padlere böl.
-- **Mixer:** FL Studio tarzı 16 kanal; her kanalda [Padisah FX](https://github.com/Batushn/padisah-fx) efektleri (Saturator, Reverb), maskotlarıyla birlikte.
+- **Mixer:** FL Studio tarzı 16 kanal; her kanalda [Padisah FX](https://github.com/Batushn/padisah-fx) efektleri (Saturator, EQ, Compressor, Limiter, Delay, Reverb), maskotları ve hazır presetleriyle birlikte.
 - **MIDI:** Cihazı DAW'ın için tam bir MIDI kontrolcüye çevirir, ışıklar DAW'dan da yönetilebilir.
 - **Keys:** Padleri ve tuşları klavye kısayollarına atar.
 

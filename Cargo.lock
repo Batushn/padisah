@@ -3101,9 +3101,13 @@ dependencies = [
  "include_dir",
  "log",
  "midir",
+ "padisah-compressor",
+ "padisah-delay",
+ "padisah-eq",
  "padisah-fx-art",
  "padisah-fx-dsp",
  "padisah-hw",
+ "padisah-limiter",
  "padisah-reverb",
  "padisah-saturator",
  "parking_lot 0.13.0",
@@ -3117,14 +3121,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "padisah-compressor"
+version = "0.1.0"
+source = "git+https://github.com/Batushn/padisah-fx?branch=main#876ebf3bd185ddc7389cf4e6fb28b82ac8d59f4b"
+dependencies = [
+ "padisah-fx-art",
+ "padisah-fx-dsp",
+]
+
+[[package]]
+name = "padisah-delay"
+version = "0.1.0"
+source = "git+https://github.com/Batushn/padisah-fx?branch=main#876ebf3bd185ddc7389cf4e6fb28b82ac8d59f4b"
+dependencies = [
+ "padisah-fx-art",
+ "padisah-fx-dsp",
+]
+
+[[package]]
+name = "padisah-eq"
+version = "0.1.0"
+source = "git+https://github.com/Batushn/padisah-fx?branch=main#876ebf3bd185ddc7389cf4e6fb28b82ac8d59f4b"
+dependencies = [
+ "padisah-fx-art",
+ "padisah-fx-dsp",
+]
+
+[[package]]
 name = "padisah-fx-art"
 version = "0.1.0"
-source = "git+https://github.com/Batushn/padisah-fx?branch=main#1cebd43d10ef9fb7b2471449d893a2e74830b55c"
+source = "git+https://github.com/Batushn/padisah-fx?branch=main#876ebf3bd185ddc7389cf4e6fb28b82ac8d59f4b"
 
 [[package]]
 name = "padisah-fx-dsp"
 version = "0.1.0"
-source = "git+https://github.com/Batushn/padisah-fx?branch=main#1cebd43d10ef9fb7b2471449d893a2e74830b55c"
+source = "git+https://github.com/Batushn/padisah-fx?branch=main#876ebf3bd185ddc7389cf4e6fb28b82ac8d59f4b"
 
 [[package]]
 name = "padisah-hw"
@@ -3136,9 +3167,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "padisah-limiter"
+version = "0.1.0"
+source = "git+https://github.com/Batushn/padisah-fx?branch=main#876ebf3bd185ddc7389cf4e6fb28b82ac8d59f4b"
+dependencies = [
+ "padisah-fx-art",
+ "padisah-fx-dsp",
+]
+
+[[package]]
 name = "padisah-reverb"
 version = "0.1.0"
-source = "git+https://github.com/Batushn/padisah-fx?branch=main#1cebd43d10ef9fb7b2471449d893a2e74830b55c"
+source = "git+https://github.com/Batushn/padisah-fx?branch=main#876ebf3bd185ddc7389cf4e6fb28b82ac8d59f4b"
 dependencies = [
  "padisah-fx-art",
  "padisah-fx-dsp",
@@ -3147,7 +3187,7 @@ dependencies = [
 [[package]]
 name = "padisah-saturator"
 version = "0.1.0"
-source = "git+https://github.com/Batushn/padisah-fx?branch=main#1cebd43d10ef9fb7b2471449d893a2e74830b55c"
+source = "git+https://github.com/Batushn/padisah-fx?branch=main#876ebf3bd185ddc7389cf4e6fb28b82ac8d59f4b"
 dependencies = [
  "padisah-fx-art",
  "padisah-fx-dsp",
